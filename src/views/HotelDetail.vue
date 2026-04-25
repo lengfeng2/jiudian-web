@@ -320,6 +320,28 @@ function toggleFavorite() {
 
 function selectRoom(room: RoomType) {
   bookingForm.value.selectedRoom = room
+  
+  if (!isLoggedIn.value) {
+    router.push({
+      path: '/login',
+      query: { redirect: `/hotels/${route.params.id}` }
+    })
+    return
+  }
+
+  const totalPrice = room.price * nightCount.value
+
+  router.push({
+    path: '/booking',
+    query: {
+      hotelId: hotel.value?.id,
+      roomId: room.id,
+      checkInDate: bookingForm.value.checkInDate,
+      checkOutDate: bookingForm.value.checkOutDate,
+      guestCount: bookingForm.value.guestCount,
+      totalPrice: totalPrice
+    }
+  })
 }
 
 function handleBook() {

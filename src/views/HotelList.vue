@@ -308,7 +308,11 @@ function handleDistrictChange(districtCode: string) {
 }
 
 function handleRatingChange(rating: number) {
-  filter.value.rating = rating || undefined
+  if (rating === 0) {
+    filter.value.rating = undefined
+  } else {
+    filter.value.rating = rating
+  }
 }
 
 function handleSortChange(sortBy: string) {

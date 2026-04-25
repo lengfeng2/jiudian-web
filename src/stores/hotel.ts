@@ -42,8 +42,8 @@ export const useHotelStore = defineStore('hotel', () => {
     if (filter.maxPrice !== undefined) {
       result = result.filter(h => h.price <= filter.maxPrice!)
     }
-    if (filter.rating) {
-      result = result.filter(h => h.rating >= filter.rating!)
+    if (filter.rating !== undefined && filter.rating > 0) {
+      result = result.filter(h => h.rating >= filter.rating)
     }
     if (filter.keywords) {
       const keyword = filter.keywords.toLowerCase()

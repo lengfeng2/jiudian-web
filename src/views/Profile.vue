@@ -45,8 +45,11 @@
                 v-model="form.phone"
                 type="tel"
                 class="form-input"
-                placeholder="请输入手机号"
+                placeholder="请输入11位手机号"
+                maxlength="11"
+                @input="validatePhone"
               />
+              <p v-if="phoneError" class="error-text">{{ phoneError }}</p>
             </div>
             <div class="form-group">
               <label class="form-label">邮箱</label>
@@ -139,6 +142,24 @@ const form = ref({
 const message = ref('')
 const messageSuccess = ref(false)
 const loading = ref(false)
+const phoneError = ref('')
+
+const phoneRegex = /^1[3-9]\d{9}$/
+
+function validatePhone() {
+  if (!form.value.phone) {
+    phoneError.value = ''
+    return
+  }
+  const digitsOnly = form.value.phone.replace(/\D/g, '')
+  form.value.phone = digitsOnly
+  
+  if (!phoneRegex.test(form.value.phone)) {
+    phoneError.value = '请输入有效的11位手机号'
+  } else {
+    phoneError.value = ''
+  }
+}
 
 watch(user, (newUser) => {
   if (newUser) {
@@ -154,6 +175,23 @@ watch(user, (newUser) => {
 
 async function handleUpdate() {
   message.value = ''
+  
+  if (form.value.phone && !phoneRegex.test(form.value.phone)) {
+    phoneError.value = '请输入有效的11位手机号'
+    messageSuccess.value = false
+    message.value = '手机号格式不正确'
+    return
+  }
+  
+  if (form.value.email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(form.value.email)) {
+      messageSuccess.value = false
+      message.value = '邮箱格式不正确'
+      return
+    }
+  }
+  
   loading.value = true
   
   await new Promise(resolve => setTimeout(resolve, 500))
@@ -315,6 +353,12 @@ async function handleUpdate() {
 .message:not(.success) {
   background: #fef2f2;
   color: #dc2626;
+}
+
+.error-text {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 4px;
 }
 
 .save-btn {
